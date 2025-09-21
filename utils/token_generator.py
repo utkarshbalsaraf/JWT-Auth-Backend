@@ -6,11 +6,13 @@ import os
 load_dotenv()
 
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES"))
+ACCESS_TOKEN_SECRET_KEY=os.getenv("ACCESS_TOKEN_JWT_SECRET_KEY")
+ACCESS_TOKEN_ALGORITHM=os.getenv("ACCESS_TOKEN_JWT_ALGORITHM")
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS"))
-SECRET_KEY=os.getenv("JWT_SECRET_KEY")
-ALGORITHM=os.getenv("JWT_ALGORITHM")
+REFRESH_TOKEN_SECRET_KEY=os.getenv("REFRESH_TOKEN_JWT_SECRET_KEY")
+REFRESH_TOKEN_ALGORITHM=os.getenv("REFRESH_TOKEN_JWT_ALGORITHM")
 
-def create_token(data: dict, token_type: str = "access"):
+def generate_token(data: dict, token_type: str = "access"):
     """
     Creates a JWT token.
     
@@ -31,5 +33,10 @@ def create_token(data: dict, token_type: str = "access"):
         raise ValueError("token_type must be 'access' or 'refresh'")
     
     to_encode.update({"exp": expire})
-    token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    if token_type == "access":
+        token = jwt.encode(to_encode, ACCESS_TOKEN_SECRET_KEY, algorithm=ACCESS_TOKEN_ALGORITHM)
+    elif token_type == "refresh":
+        token = jwt.encode(to_encode, REFRESH_TOKEN_SECRET_KEY, algorithm=REFRESH_TOKEN_ALGORITHM)
+    else:
+        raise ValueError("token_type must be 'access' or 'refresh'")
     return {"token": token, "expiry": expire}

@@ -1,33 +1,32 @@
-from services import get_user_information
+from services import get_user_information_for_login
 from utils.password_utils import verify_password
 from fastapi import HTTPException
-from utils.token_generator import create_token
-from services import insert_token_info
+from .create_tokens import create_tokens
 
 def login(username:str,password:str) -> dict:
   try:
-    user_info= get_user_information(username=username)
+    user_info= get_user_information_for_login(username=username)
     if user_info is None:
-      raise HTTPException(status_code=431, detail="Username does not exist")
+      raise HTTPException(status_code=437, detail="Username does not exist")
     
     if not verify_password(plain_password=password,hashed_password=user_info["password"]):
       raise HTTPException(status_code=432,detail="Incorrect password")
-    
-    access_token = create_token(data=user_info)
-    refresh_token = create_token(data=user_info, token_type="refresh")
-    if not access_token["token"]:
-      raise HTTPException(status_code=433,detail="Unable to generate access token")
-    if not refresh_token["token"]:
-      raise HTTPException(status_code=434,detail="Unable to generate refresh token")
-    
-    insert_token_info(Id=user_info["id"],RefreshToken=refresh_token["token"])
-    
+
+    claims = {
+        "id": user_info["id"],
+        "username": user_info["username"],
+        "fullname": user_info["fullname"]
+    }
+
+    tokens_info=create_tokens(user_info=claims)
+  
     return {
-      "id":user_info["id"],
-      "username":user_info["username"],
-      "fullname":user_info["fullname"],
-      "access_token":access_token["token"],
-      "expiry":access_token["expiry"]
+      "id":claims["id"],
+      "username":claims["username"],
+      "fullname":claims["fullname"],
+      "access_token":tokens_info["access_token"],
+      "refresh_token":tokens_info["refresh_token"],
+      "access_token_expiry":tokens_info["access_token_expiry"]
     }
   except HTTPException:
     raise

@@ -163,7 +163,6 @@ def update_token_info(Id: int, RefreshToken: str):
                     WHERE Id = ?
                     """
                 values = (RefreshToken, Id)
-                print("Calling")
                 db_cursor.execute(update_query, values)
                 db_connection.commit()
                 break
@@ -182,6 +181,53 @@ def update_token_info(Id: int, RefreshToken: str):
                         pass
     except Exception as ex:
         raise ex
+
+def check_refresh_token_exists(Id: int) -> dict | None:
+    """
+    Check if a refresh token exists in SQL Server.
+    Returns a dictionary with the token's Id if it exists, None otherwise.
+    Retries up to 3 times if there is a transient connection error (08S01).
+    """
+    max_retries = 3
+    attempt = 0
+
+    while attempt < max_retries:
+        db_connection = None
+        try:
+            db_connection = pyodbc.connect(conn_str)
+            db_cursor = db_connection.cursor()
+
+            # Call stored procedure
+            get_query = """
+                SELECT Id, RefreshToken FROM UserRefreshToken WHERE Id = ?
+                """
+            values = (Id,)
+            db_cursor.execute(get_query, values)
+            row = db_cursor.fetchone()
+
+            if row:
+                return {
+                    "Id":row.Id,
+                    "RefreshToken":row.RefreshToken
+                }
+            else:
+                return None
+
+        except pyodbc.Error as pe:
+            if pe.args and pe.args[0] == "08S01":  # Communication link failure
+                attempt += 1
+                time.sleep(1)
+                continue
+            raise
+        finally:
+            if db_connection:
+                try:
+                    db_connection.close()
+                except Exception:
+                    pass
+
+    # If all retries failed, raise error
+    raise ConnectionError("Failed to check username existence after multiple retries.")
 
 def check_username_exists(username: str) -> bool:
     """
@@ -222,7 +268,7 @@ def check_username_exists(username: str) -> bool:
     # If all retries failed, raise error
     raise ConnectionError("Failed to check username existence after multiple retries.")
 
-def get_user_information(username: str) -> dict | None:
+def get_user_information_for_login(username: str) -> dict | None:
     """
     Retrieve user information from SQL Server for a given username.
     Returns a dictionary with keys: fullname, username, password if the user exists.
@@ -252,6 +298,55 @@ def get_user_information(username: str) -> dict | None:
                     "fullname": row.FullName,
                     "username": row.UserName,
                     "password": row.Password
+                }
+            else:
+                return None
+
+        except pyodbc.Error as pe:
+            if pe.args and pe.args[0] == "08S01":  # Communication link failure
+                attempt += 1
+                time.sleep(1)
+                continue
+            raise
+        finally:
+            if db_connection:
+                try:
+                    db_connection.close()
+                except Exception:
+                    pass
+
+    # If all retries failed, raise error
+    raise ConnectionError("Failed to check username existence after multiple retries.")
+
+def get_user_information_by_id(user_id: int) -> dict | None:
+    """
+    Retrieve user information from SQL Server for a given user ID.
+    Returns a dictionary with keys: fullname, username, password if the user exists.
+    Returns None if the user does not exist.
+    Retries up to 3 times if there is a transient connection error (08S01).
+    """
+    max_retries = 3
+    attempt = 0
+
+    while attempt < max_retries:
+        db_connection = None
+        try:
+            db_connection = pyodbc.connect(conn_str)
+            db_cursor = db_connection.cursor()
+
+            # Call stored procedure
+            get_query = """
+                SELECT Id, FullName, UserName, Password FROM UserInfo WHERE Id = ?
+                """
+            values = (user_id)
+            db_cursor.execute(get_query, values)
+            row = db_cursor.fetchone()
+
+            if row:
+                return {
+                    "id":row.Id,
+                    "fullname": row.FullName,
+                    "username": row.UserName,
                 }
             else:
                 return None

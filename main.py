@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 import uvicorn
-from routes import register_route,login_route
+from routes import refresh_token_route, register_route,login_route,verify_token_route
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
@@ -31,6 +31,16 @@ app.include_router(register_route.router,
 app.include_router(login_route.router,
     prefix="/api",
     tags=["login"]
+)
+
+app.include_router(refresh_token_route.router,
+    prefix="/api",
+    tags=["refresh_token"]
+)
+
+app.include_router(verify_token_route.router,
+    prefix="/api",
+    tags=["verify_token"]
 )
 
 if __name__ == "__main__":

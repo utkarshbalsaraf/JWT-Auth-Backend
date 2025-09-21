@@ -8,3 +8,6 @@ class UserRegistrationRequest(BaseModel):
 class UserLoginRequest(BaseModel):
     username: str
     password: str
+    
+class TokenVerificationRequest(BaseModel):
+    token: str
