@@ -12,7 +12,6 @@ router = APIRouter()
 async def refresh_token(request: Request, response: Response) -> dict:
   try:
     token = request.cookies.get("refresh_token")
-    print("request:", request.cookies)
     if token is None:
       raise HTTPException(status_code=437,detail="Refresh token is missing")
     
