@@ -10,9 +10,9 @@ def create_tokens(user_info: dict) -> dict:
     access_token = generate_token(data=user_info)
     refresh_token = generate_token(data=user_info, token_type="refresh")
     if not access_token["token"]:
-      raise HTTPException(status_code=433,detail="Unable to generate access token")
+      raise HTTPException(status_code=434,detail="Unable to generate access token")
     if not refresh_token["token"]:
-      raise HTTPException(status_code=434,detail="Unable to generate refresh token")
+      raise HTTPException(status_code=435,detail="Unable to generate refresh token")
 
     hashed_refresh_token = hash_token(token=refresh_token["token"])
     insert_token_info(Id=user_info["id"],RefreshToken=hashed_refresh_token)

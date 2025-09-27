@@ -1,5 +1,4 @@
 from fastapi import APIRouter, HTTPException,Response
-from pydantic import BaseModel
 from services import insert_user
 from dotenv import load_dotenv
 from models.models import UserLoginRequest
@@ -11,12 +10,28 @@ load_dotenv()
 router = APIRouter()
 
 @router.post("/login")
-async def login_user(request: UserLoginRequest):
+async def login_user(request: UserLoginRequest, response: Response) -> dict:
     try:
         result = await run_in_threadpool(
             login, request.username, request.password
         )
-        return result    
+        
+        response.set_cookie(
+            key="refresh_token",
+            value= result["refresh_token"],
+            httponly=True,
+            secure=False,
+            samesite="strict",
+            max_age=7 * 24 * 60 * 60,
+        )
+        response_data = {
+            "id": result["id"],
+            "username": result["username"],
+            "fullname": result["fullname"],
+            "access_token": result["access_token"],
+            "access_token_expiry": result["access_token_expiry"]
+        }
+        return response_data
     except HTTPException:
         raise
     except Exception as e:

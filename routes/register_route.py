@@ -12,7 +12,7 @@ async def register_user(request: UserRegistrationRequest):
     try:
         exist = check_username_exists(username=request.username)
         if exist:
-            raise HTTPException(status_code=430, detail="Username already exists")
+            raise HTTPException(status_code=431, detail="Username already exists")
         user_id = insert_user(fullname=request.fullname, username=request.username, password=request.password)
         return Response(status_code=201,content="Success")
     except HTTPException:

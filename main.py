@@ -8,7 +8,6 @@ app = FastAPI()
 origins = [
     "http://localhost:5173",
     "http://localhost:3000",
-    "https://yourdomain.com",
 ]
 
 app.add_middleware(
@@ -24,22 +23,22 @@ async def health_check():
     return {"status": "ok"}
 
 app.include_router(register_route.router,
-    prefix="/api",
+    prefix="/api/auth",
     tags=["register"]
 )
 
 app.include_router(login_route.router,
-    prefix="/api",
+    prefix="/api/auth",
     tags=["login"]
 )
 
 app.include_router(refresh_token_route.router,
-    prefix="/api",
+    prefix="/api/auth",
     tags=["refresh_token"]
 )
 
 app.include_router(verify_token_route.router,
-    prefix="/api",
+    prefix="/api/auth",
     tags=["verify_token"]
 )
 

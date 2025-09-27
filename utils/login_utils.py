@@ -7,10 +7,10 @@ def login(username:str,password:str) -> dict:
   try:
     user_info= get_user_information_for_login(username=username)
     if user_info is None:
-      raise HTTPException(status_code=437, detail="Username does not exist")
+      raise HTTPException(status_code=432, detail="Username does not exist")
     
     if not verify_password(plain_password=password,hashed_password=user_info["password"]):
-      raise HTTPException(status_code=432,detail="Incorrect password")
+      raise HTTPException(status_code=433,detail="Incorrect password")
 
     claims = {
         "id": user_info["id"],

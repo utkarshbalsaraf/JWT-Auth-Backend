@@ -33,11 +33,11 @@ def verify_token(token: str, token_type: str = "access") -> dict:
         algorithm = REFRESH_TOKEN_ALGORITHM
     else:
         return {"valid": False, "reason": "Unknown token type", "payload": None, "token_type": token_type}
-
+    
     try:
         payload = jwt.decode(token, secret, algorithms=[algorithm])
         return {"valid": True, "reason": "Token is valid", "payload": payload, "token_type": token_type}
     except ExpiredSignatureError:
         return {"valid": False, "reason": f"{token_type.capitalize()} token has expired", "payload": None, "token_type": token_type}
-    except JWTError:
+    except JWTError as e:
         return {"valid": False, "reason": f"{token_type.capitalize()} token is invalid or malformed", "payload": None, "token_type": token_type}
